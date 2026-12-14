@@ -28581,6 +28581,13 @@ txt:['Өңделетін мәтін','Редактируемый текст','Ed
 n_p2w:['«Өңделетін мәтін» режимінде кестелер, суреттер және безендіру сақталмайды, сканерленген беттер сурет болып қосылады. «Түпнұсқадай» режимінде беттер сурет болады.','В режиме «Редактируемый текст» таблицы, картинки и оформление не сохраняются, сканы вставляются картинками. В режиме «Как в оригинале» страницы вставляются картинками.','Editable text drops tables, pictures and styling; scanned pages are inserted as images. Exact look inserts every page as an image.'],
 n_w2p:['Тек .docx файлдары. Күрделі безендіру сәл өзгеруі мүмкін. Ескі .doc файлын алдымен Word-та .docx етіп сақтаңыз.','Только .docx. Сложное оформление может немного измениться. Старый .doc сначала пересохраните в Word как .docx.','Only .docx. Complex layouts may shift a little. Re-save old .doc files as .docx in Word first.'],
 n_media:['Үлкен бейне бірнеше минут өңделуі мүмкін. Бетті жаппаңыз. Chrome немесе Edge ұсынылады.','Большое видео может обрабатываться несколько минут. Не закрывайте страницу. Лучше всего работает в Chrome или Edge.','Large videos can take a few minutes. Keep this page open. Works best in Chrome or Edge.'],
+o_frame:['Кадр пішімі','Формат кадра','Frame'],f169:['16:9 YouTube','16:9 YouTube','16:9 YouTube'],f916:['9:16 Reels','9:16 Reels','9:16 Reels'],f11:['1:1','1:1','1:1'],
+o_len:['Ұзындығы','Длина','Length'],bymusic:['Музыка бойынша','По музыке','Music length'],byclip:['Клип бойынша','По клипу','Clip length'],
+clipsound:['Клиптің өз дыбысын қалдыру','Оставить звук клипа','Keep the clip sound'],zoom:['Баяу жақындау әсері','Плавное приближение','Slow zoom effect'],fade:['Соңында біртіндеп өшу','Плавное затухание в конце','Fade out at the end'],
+n_mv:['Бір аудио файл мен бір не бірнеше фото қосыңыз, не бір аудио мен бір бейнеклип. Фотолар ретін ↑ ↓ батырмаларымен өзгертіңіз.','Добавьте один аудиофайл и одно или несколько фото, либо аудио и один видеоклип. Порядок фото меняйте кнопками ↑ ↓.','Add one audio file and one or more photos, or audio and one video clip. Reorder photos with ↑ ↓.'],
+need_audio:['Аудио файл қосыңыз (MP3, WAV, M4A)','Добавьте аудиофайл (MP3, WAV, M4A)','Add an audio file (MP3, WAV, M4A)'],
+need_visual:['Фото немесе бейнеклип қосыңыз','Добавьте фото или видеоклип','Add a photo or a video clip'],
+not_both:['Не фото, не бір клип қосыңыз, екеуін бірге емес','Добавьте либо фото, либо один клип, но не вместе','Add photos or one clip, not both'],
 n_png:['PNG «бұрынғыдай» режимінде тек өлшемі кішірейгенде азаяды. Күштірек сығу үшін JPG немесе WebP таңдаңыз.','PNG в режиме «Как было» уменьшается только при смене размера. Для сильного сжатия выберите JPG или WebP.','PNG in Same mode only shrinks when resized. Choose JPG or WebP for strong compression.']
 };
 let LANG='kz';try{LANG=localStorage.getItem('fk-lang')||'kz'}catch(e){}
@@ -28603,6 +28610,7 @@ convert:'<path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><
 video:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>',
 vcompress:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/><path d="M6 12h6"/>',
 audio:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+mv:'<rect x="2" y="6" width="13" height="13" rx="3"/><path d="m2 15 4-4 4 4"/><path d="M18 15V4l4 1.5"/><circle cx="16" cy="16" r="2.5"/>',
 v2a:'<rect x="2" y="4" width="10" height="9" rx="2"/><path d="M15 21V12l7-1.5v8"/><circle cx="13" cy="21" r="2"/><circle cx="20" cy="19" r="2"/>',
 up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 upload:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/>',dl:'<path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',arrow:'<path d="M5 12h14"/><path d="m13 5 7 7-7 7"/>'
@@ -28691,12 +28699,90 @@ const OUTF={
   ogg:{e:'ogg',f:()=>new Mediabunny.OggOutputFormat(),pref:['opus','vorbis']},
   flac:{e:'flac',f:()=>new Mediabunny.FlacOutputFormat(),pref:['flac']}
 };
+const ENC={mp3:['mp3','MediabunnyMp3Encoder','registerMp3Encoder'],aac:['aac','MediabunnyAacEncoder','registerAacEncoder'],flac:['flac','MediabunnyFlacEncoder','registerFlacEncoder']};
+async function ensureEnc(codecs,ctx){
+  for(const c of codecs){const e=ENC[c];if(!e||window['_reg'+c])continue;
+    if(!(await Mediabunny.canEncodeAudio(c))){try{await libs([e[0]],ctx);window[e[1]][e[2]]()}catch(x){console.error(x)}}window['_reg'+c]=1}
+}
+const AEXT=['mp3','wav','m4a','ogg','oga','opus','flac','aac'],VEXT=['mp4','webm','mov','mkv','m4v'];
+const kind=f=>{const e=ext(f.name),ty=f.type||'';if(ty.startsWith('audio/')||AEXT.includes(e))return 'a';if(ty.startsWith('video/')||VEXT.includes(e))return 'v';if(ty.startsWith('image/'))return 'i';return ''};
+async function musicVideo(fs,o,ctx){
+  if(typeof VideoEncoder==='undefined'||typeof OfflineAudioContext==='undefined')throw new Error(T('nomedia'));
+  const aud=fs.find(f=>kind(f)==='a'),vid=fs.filter(f=>kind(f)==='v'),imgs=fs.filter(f=>kind(f)==='i');
+  if(!aud)throw new Error(T('need_audio'));
+  if(!vid.length&&!imgs.length)throw new Error(T('need_visual'));
+  if(vid.length&&imgs.length)throw new Error(T('not_both'));
+  await libs(['mb'],ctx);const M=Mediabunny,SR=48000;ctx.prog(0,'');
+  const decode=async f=>{try{return await new OfflineAudioContext(2,1,SR).decodeAudioData(await f.arrayBuffer())}catch(e){return null}};
+  const music=await decode(aud);if(!music)throw new Error(T('err_open')+': '+aud.name);
+  const R=+o.res||1080,L=Math.round(R*16/9/2)*2;
+  const W=o.frame==='wide'?L:R,H=o.frame==='tall'?L:R;
+  let sink=null,clipDur=0,clipAudio=null;
+  if(vid.length){
+    const input=new M.Input({source:new M.BlobSource(vid[0]),formats:M.ALL_FORMATS});
+    let vt;try{vt=await input.getPrimaryVideoTrack()}catch(e){}
+    if(!vt)throw new Error(T('err_open')+': '+vid[0].name);
+    clipDur=await vt.computeDuration();
+    const k=Math.min(W/vt.displayWidth,H/vt.displayHeight,1.5);
+    sink=new M.CanvasSink(vt,{width:Math.max(2,Math.round(vt.displayWidth*k/2)*2),height:Math.max(2,Math.round(vt.displayHeight*k/2)*2),fit:'fill',poolSize:3});
+    if(o.clipsound)clipAudio=await decode(vid[0]);
+  }
+  const total=vid.length&&o.len==='clip'?clipDur:music.duration;
+  if(!(total>0))throw new Error(T('err_open'));
+  const N=Math.ceil(total*SR),oc=new OfflineAudioContext(2,N,SR),g=oc.createGain();g.connect(oc.destination);
+  const ms=oc.createBufferSource();ms.buffer=music;ms.connect(g);ms.start(0);
+  if(clipAudio){const cs=oc.createBufferSource();cs.buffer=clipAudio;cs.loop=true;cs.loopEnd=Math.min(clipDur,clipAudio.duration);const cg=oc.createGain();cg.gain.value=.35;cs.connect(cg);cg.connect(g);cs.start(0)}
+  const FADE=2;if(o.fade&&total>FADE*2){g.gain.setValueAtTime(1,total-FADE);g.gain.linearRampToValueAtTime(0,total)}
+  const mix=await oc.startRendering();
+  await ensureEnc(['aac'],ctx);
+  const fmt=new M.Mp4OutputFormat({fastStart:'in-memory'}),output=new M.Output({format:fmt,target:new M.BufferTarget()});
+  const vc=await M.getFirstEncodableVideoCodec(fmt.getSupportedVideoCodecs(),{width:W,height:H});
+  const ac=await M.getFirstEncodableAudioCodec(fmt.getSupportedAudioCodecs(),{numberOfChannels:2,sampleRate:SR});
+  if(!vc||!ac)throw new Error(T('nocodec'));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+  const fps=vid.length?0:(imgs.length>1||o.zoom?25:5);
+  const vs=new M.CanvasSource(cv,{codec:vc,quality:M.QUALITY_HIGH,keyFrameInterval:2});
+  const as=new M.AudioBufferSource({codec:ac,quality:M.QUALITY_HIGH});
+  output.addVideoTrack(vs,fps?{frameRate:fps}:{});output.addAudioTrack(as);
+  await output.start();
+  let aPos=0;
+  const feed=async until=>{const end=Math.min(N,Math.round(Math.min(until,total)*SR));
+    while(aPos<end){const len=Math.min(SR,N-aPos);const b=new AudioBuffer({length:len,numberOfChannels:2,sampleRate:SR});
+      for(let ch=0;ch<2;ch++)b.copyToChannel(mix.getChannelData(ch).subarray(aPos,aPos+len),ch);await as.add(b);aPos+=len}};
+  const sm=document.createElement('canvas');sm.width=48;sm.height=Math.max(2,Math.round(48*H/W));const sc=sm.getContext('2d');
+  const compose=(d,src,sw,sh)=>{
+    d.fillStyle='#000';d.fillRect(0,0,W,H);
+    const kc=Math.max(sm.width/sw,sm.height/sh);sc.drawImage(src,(sm.width-sw*kc)/2,(sm.height-sh*kc)/2,sw*kc,sh*kc);
+    d.drawImage(sm,0,0,W,H);d.fillStyle='rgba(0,0,0,.35)';d.fillRect(0,0,W,H);
+    const k=Math.min(W/sw,H/sh),w=sw*k,h=sh*k;d.drawImage(src,(W-w)/2,(H-h)/2,w,h)};
+  const shade=t=>{if(o.fade&&total>FADE*2&&t>total-FADE){c.fillStyle='rgba(0,0,0,'+Math.min(1,(t-(total-FADE))/FADE)+')';c.fillRect(0,0,W,H)}};
+  const tm=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  const say=t=>ctx.prog(t/total,tm(t)+' / '+tm(total));
+  if(!vid.length){
+    const frames=[];
+    for(const f of imgs){const im=await loadImg(f);const fc=document.createElement('canvas');fc.width=W;fc.height=H;compose(fc.getContext('2d'),im,im.naturalWidth||1024,im.naturalHeight||1024);frames.push(fc);URL.revokeObjectURL(im.src)}
+    const per=total/frames.length,xf=Math.min(1,per/3),nF=Math.max(1,Math.ceil(total*fps));
+    const draw=(f,z)=>c.drawImage(f,(W-W*z)/2,(H-H*z)/2,W*z,H*z);
+    for(let i=0;i<nF;i++){const t=i/fps,idx=Math.min(frames.length-1,Math.floor(t/per)),loc=t-idx*per;
+      draw(frames[idx],o.zoom?1+.08*Math.min(1,loc/per):1);
+      if(idx<frames.length-1&&loc>per-xf){c.globalAlpha=(loc-(per-xf))/xf;draw(frames[idx+1],1);c.globalAlpha=1}
+      shade(t);await vs.add(t,1/fps);await feed(t+1);if(i%10===0)say(t)}
+  }else{
+    let off=0,n=0;
+    outer:while(off<total-1e-3){let first=null;
+      for await(const fr of sink.canvases(0,Math.min(clipDur,total-off)+.001)){
+        if(first===null)first=fr.timestamp;const t=off+fr.timestamp-first;if(t>=total)break outer;
+        compose(c,fr.canvas,fr.canvas.width,fr.canvas.height);shade(t);
+        await vs.add(t,Math.min(fr.duration||1/30,total-t));await feed(t+1);if(n++%10===0)say(t)}
+      if(clipDur<=0)break;off+=clipDur}
+  }
+  await feed(total);vs.close();as.close();await output.finalize();
+  return [{name:base(aud.name)+' video.mp4',blob:new Blob([output.target.buffer],{type:'video/mp4'})}];
+}
 async function mediaConvert(f,o,ctx){
   if(typeof AudioDecoder==='undefined')throw new Error(T('nomedia'));
   const M=Mediabunny;const spec=OUTF[o.fmt];
-  const ENC={mp3:['mp3','MediabunnyMp3Encoder','registerMp3Encoder'],aac:['aac','MediabunnyAacEncoder','registerAacEncoder'],flac:['flac','MediabunnyFlacEncoder','registerFlacEncoder']};
-  for(const c of (spec.pref||(['mp4','mov'].includes(o.fmt)?['aac']:[]))){const e=ENC[c];if(!e||window['_reg'+c])continue;
-    if(!(await M.canEncodeAudio(c))){try{await libs([e[0]],ctx);window[e[1]][e[2]]()}catch(x){console.error(x)}}window['_reg'+c]=1}
+  await ensureEnc(spec.pref||(['mp4','mov'].includes(o.fmt)?['aac']:[]),ctx);
   const input=new M.Input({source:new M.BlobSource(f),formats:M.ALL_FORMATS});
   let vt,at;
   try{vt=await input.getPrimaryVideoTrack();at=await input.getPrimaryAudioTrack()}catch(e){throw new Error(T('err_open'))}
@@ -28871,6 +28957,13 @@ const TOOLS=[
 {id:'video-to-audio',cat:'media',ic:'v2a',t:['Бейнеден дыбыс','Звук из видео','Audio from video'],d:['Бейнеден MP3, WAV, M4A, OGG','MP3, WAV, M4A, OGG из видео','MP3, WAV, M4A, OGG from video'],acc:VIDA,ex:'MP4, WebM, MOV, MKV',
  opts:[seg('fmt','o_fmt',[['mp3','MP3'],['m4a','M4A'],['wav','WAV'],['ogg','OGG']],'mp3'),seg('q','o_q',[['high','high'],['medium','mid'],['low','low']],'high'),{type:'note',text:'n_media'}],
  each:async(f,o,ctx)=>{await libs(['mb'],ctx);return [{name:base(f.name)+'.'+o.fmt,blob:await mediaConvert(f,o,ctx)}]}},
+{id:'music-video',cat:'media',ic:'mv',t:['Музыкаға фото не клип','Фото или клип на музыку','Music + photo or clip'],d:['Аудиоға сурет не бейне қосып, MP4 жасау','Добавить к музыке фото или клип и получить MP4','Add photos or a clip to music and get an MP4'],acc:AUDA+','+IMGA,ex:'MP3, WAV, M4A + JPG, PNG / MP4',min:2,order:1,thumb:1,dyn:1,
+ opts:[seg('frame','o_frame',[['wide','f169'],['tall','f916'],['square','f11']],'wide'),seg('res','o_res',[['1080','1080p'],['720','720p']],'1080'),
+  {k:'len',type:'seg',label:'o_len',ch:[['music','bymusic'],['clip','byclip']],def:'music',show:(o,fs)=>fs.some(f=>kind(f)==='v')},
+  {k:'clipsound',type:'ck',label:'clipsound',def:false,show:(o,fs)=>fs.some(f=>kind(f)==='v')},
+  {k:'zoom',type:'ck',label:'zoom',def:true,show:(o,fs)=>!fs.some(f=>kind(f)==='v')},
+  {k:'fade',type:'ck',label:'fade',def:true},{type:'note',text:'n_mv'},{type:'note',text:'n_media'}],
+ all:musicVideo},
 {id:'convert-audio',cat:'media',ic:'audio',t:['Аудио түрлендіру','Конвертировать аудио','Convert audio'],d:['MP3, WAV, M4A, OGG, FLAC','MP3, WAV, M4A, OGG, FLAC','MP3, WAV, M4A, OGG, FLAC'],acc:AUDA,ex:'MP3, WAV, M4A, OGG, FLAC, AAC',
  opts:[seg('fmt','o_fmt',[['mp3','MP3'],['m4a','M4A'],['wav','WAV'],['ogg','OGG'],['flac','FLAC']],'mp3'),seg('q','o_q',[['high','high'],['medium','mid'],['low','low']],'high')],
  each:async(f,o,ctx)=>{await libs(['mb'],ctx);return [{name:base(f.name)+'.'+o.fmt,blob:await mediaConvert(f,o,ctx),from:f.size}]}}
@@ -28895,7 +28988,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function renderOpts(){
   const t=cur,o=optsOf(t);
   $('opts').innerHTML=t.opts.map((x,i)=>{
-    if(x.show&&!x.show(o))return '';
+    if(x.show&&!x.show(o,files))return '';
     if(x.type==='note')return `<p class="note">${esc(T(x.text))}</p>`;
     if(x.type==='seg')return `<div class="op"><label class="l">${esc(T(x.label))}</label><div class="seg" data-k="${x.k}">${x.ch.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(o[x.k])===v}">${esc(T(l))}</button>`).join('')}</div></div>`;
     if(x.type==='ck')return `<label class="ck"><input type="checkbox" data-k="${x.k}" ${o[x.k]?'checked':''}>${esc(T(x.label))}</label>`;
@@ -28916,6 +29009,7 @@ function renderFiles(){
   $('fbar').hidden=!files.length;$('fcount').textContent=T('files_n')+files.length;
   $('run').disabled=busy||files.length<(t.min||1);
   $('err').textContent=files.length===1&&t.min===2?T('need2'):'';
+  if(t.dyn)renderOpts();
 }
 $('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i;
   if(b.dataset.a==='rm')files.splice(i,1);else{const j=b.dataset.a==='up'?i-1:i+1;[files[i],files[j]]=[files[j],files[i]]}renderFiles()});

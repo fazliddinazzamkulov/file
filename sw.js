@@ -1,5 +1,5 @@
 // Файл құралдары: офлайн жұмыс үшін кэш
-const VERSION = 'fk-v1';
+const VERSION = 'fk-v2';
 const CORE = [
   './',
   './index.html',
