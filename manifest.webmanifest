@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Файл құралдары",
+  "short_name": "Файлдар",
+  "description": "PDF, Word, суреттер, бейне және аудио құралдары. Бәрі офлайн, файлдар компьютерден шықпайды.",
+  "lang": "kk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#25377B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "PDF сығу", "url": "./#compress-pdf", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "PDF біріктіру", "url": "./#merge-pdf", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Word → PDF", "url": "./#word-to-pdf", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Бейне түрлендіру", "url": "./#convert-video", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
